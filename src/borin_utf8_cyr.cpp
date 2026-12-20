@@ -119,8 +119,10 @@ borin_rlt borin_utf8_cyr(std::string_view s, std::span<char> d)
         }
     };
     while (!s.empty() && !d.empty()) {
-        uint16_t c = (uint8_t(s[0]) << 8) + s[1];
-        auto y = std::lower_bound(map, mapend, c);
+        // Dvoslov se trazxi samo ako ima josx jedno slovo: `s[1]` iza
+        // poslednyeg slova je cxitanye van opsega
+        uint16_t c = (s.size() > 1) ? (uint8_t(s[0]) << 8) + uint8_t(s[1]) : 0;
+        auto y = (s.size() > 1) ? std::lower_bound(map, mapend, c) : mapend;
         if ((y != mapend) && (y->cy == c)) {
             if (d.size() < 2) {
                 return { s.size(), d.size() };

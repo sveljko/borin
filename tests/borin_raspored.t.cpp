@@ -103,6 +103,16 @@ static int cpp17() {
     // pokriva bubu
     DAJE(borin_utf8_cyr("puf"), "пуф");
 
+    // Poslednye slovo ulaza ne sme da se spoji sa onim sxto je u
+    // memoriji iza nyega (cxitanye van opsega)
+    constexpr char iza[] = "sx";
+    DAJE(borin_utf8_cyr(std::string_view{iza, 1}), "с");
+    char izad[2];
+    auto ri = borin_utf8_cyr({iza, 1}, izad);
+    DAJE(ri.s, 0);
+    DAJE(ri.d, 0);
+    DAJE(memcmp(izad, "с", 2), 0);
+
     return 0;
 }
 
